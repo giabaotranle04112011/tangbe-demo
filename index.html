@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ghi nhắn dễ thương tới crush — upgraded</title>
+  <style>
+    :root{
+      --bg:#fff6fb;--card:rgba(255,255,255,0.92);--accent:#ff6bb3;--muted:#8b5aa8;
+      --text:#3b2a3a;--sub:#6b4a63
+    }
+    [data-theme="dark"]{
+      --bg:#100712;--card:rgba(20,10,20,0.85);--accent:#ff85c5;--muted:#ffbde0;
+      --text:#fce4f0;--sub:#e3b9d6
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(1200px 600px at 10% 10%,rgba(255,235,245,0.6),transparent),
+                 linear-gradient(160deg,var(--bg) 0%, #fff 120%);
+      font-family:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+      color:var(--text);transition:background .35s,color .35s
+    }
+    .wrapper{width:min(760px,96vw);padding:20px;border-radius:16px;
+      box-shadow:0 12px 36px rgba(99,31,77,0.12);
+      backdrop-filter:blur(8px);
+      background:var(--card);
+      position:relative;overflow:hidden}
+    h1{margin:0 0 8px;font-size:20px;color:var(--muted);text-align:center}
+    p.lead{margin:0 0 16px;font-size:14px;text-align:center;color:var(--sub)}
+
+    .card{padding:16px;border-radius:12px;border:1px solid rgba(189,134,167,0.08)}
+    .input-row{display:flex;gap:10px;align-items:center}
+    input[type=password]{flex:1;padding:12px 14px;border-radius:10px;
+      border:1px solid rgba(100,60,90,0.08);font-size:16px;
+      transition:border-color .2s,box-shadow .2s;background:transparent;color:var(--text)}
+    input[type=password]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 10px rgba(255,107,179,0.12)}
+    button{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;
+      transition:transform .12s,background .12s,box-shadow .12s}
+    button:active{transform:scale(.98)}
+    button.secondary{background:transparent;color:var(--accent);border:1px solid rgba(255,107,179,0.12)}
+    button.small{padding:6px 10px;font-size:12px;border-radius:8px}
+
+    .message{margin-top:14px;padding:14px;border-radius:12px;
+      background:linear-gradient(90deg, rgba(255,245,249,0.95), rgba(255,250,250,0.95));
+      font-size:18px;display:none;align-items:center;gap:12px;animation:fadeIn .45s ease}
+    .message.show{display:flex;flex-direction:column}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .big{font-size:20px;font-weight:700;color:#4a0b3f;text-align:center;line-height:1.2}
+    .sub{font-size:14px;color:var(--sub);text-align:center;margin-top:6px}
+
+    .progress{height:6px;width:100%;border-radius:999px;background:rgba(0,0,0,0.04);margin-top:10px;overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ff85c5);transition:width .08s linear}
+
+    .hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .heart{position:absolute;transform:translate(-50%,-50%);opacity:0;animation:float 3800ms linear forwards}
+    @keyframes float{
+      0%{transform:translateY(60vh) scale(.6);opacity:0}
+      8%{opacity:1}
+      100%{transform:translateY(-20vh) scale(1.1);opacity:0}
+    }
+
+    .welcome-message{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:10px;
+      background:rgba(255,245,249,0.97);color:#4a0b3f;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,0.08);z-index:30}
+    footer{margin-top:12px;font-size:12px;color:#9b6b8f;text-align:right;display:flex;gap:8px;justify-content:flex-end;align-items:center}
+
+    .hint{font-size:12px;color:#b07aa6;margin-top:10px;text-align:center}
+    .controls{margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+    .share-btn{background:#ff85c5;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+    @media (max-width:520px){
+      .big{font-size:18px}
+      .wrapper{padding:12px}
+      button,input{font-size:14px}
+      .welcome-message{font-size:12px;padding:8px 12px}
+      .input-row{flex-direction:column;gap:8px}
+      .input-row button{width:100%}
+    }
+  </style>
+</head>
+<body data-theme="light" aria-live="polite">
+  <div class="welcome-message" id="welcome" role="status">Chào bé! Nhập mật khẩu để xem lời nhắn nè 💕</div>
+  <div class="wrapper card" role="main" aria-labelledby="title">
+    <h1 id="title">Tặng bé</h1>
+    <p class="lead">Nhập mật khẩu để mở lời nhắn nhé~</p>
+
+    <div class="card" aria-hidden="false">
+      <form id="unlockForm" onsubmit="return false;" aria-label="Mở lời nhắn">
+        <div class="input-row">
+          <label for="pw" class="sr-only">Mật khẩu</label>
+          <input id="pw" type="password" aria-label="Mật khẩu" placeholder="Nhập mật khẩu..." autocomplete="one-time-code">
+          <button id="submit" type="submit">Mở cửa</button>
+        </div>
+      </form>
+
+      <div class="hint" title="Gợi ý: ngày + tháng">gợi ý: ngày + tháng</div>
+
+      <div id="result" class="message" aria-live="polite" aria-hidden="true">
+        <div class="big" id="mainMsg" aria-hidden="false"></div>
+        <div class="sub" id="subMsg" aria-hidden="false"></div>
+        <div class="progress" aria-hidden="true"><div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
+        <div class="controls" role="toolbar" aria-label="Điều khiển lời nhắn">
+          <button id="prev" class="small secondary" type="button" title="Trước">◀️ Trước</button>
+          <button id="next" class="small secondary" type="button" title="Sau">▶️ Sau</button>
+          <button id="share" class="small share-btn" type="button" title="Chia sẻ">Chia sẻ 💌</button>
+        </div>
+      </div>
+
+      <div id="wrong" class="message" aria-hidden="true" style="display:none; background:#fff0f0;border:1px solid rgba(255,120,120,0.12);">
+        <div class="big">Ôi không — mật khẩu sai 😭</div>
+        <div class="sub">Thử lại đi nhé, em dễ thương nên phải bảo mật xíu 😜</div>
+        <div style="margin-top:8px"><button id="tryAgain" class="secondary" type="button">Thử lại</button></div>
+      </div>
+
+      <footer>
+        <button id="toggleMusic" class="small secondary" type="button" aria-pressed="false">🔊</button>
+        <button id="toggleTheme" class="small secondary" type="button" aria-pressed="false">🌙/☀️</button>
+      </footer>
+    </div>
+
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+  </div>
+
+  <script>
+  // Upgraded: accessibility, stable audio (WebAudio), better state & navigation, persisted settings, improved progress, keyboard controls
+  const CORRECT = '0905'; // still client-side; for a stronger app move verification server-side
+  const pw = document.getElementById('pw');
+  const submit = document.getElementById('submit');
+  const result = document.getElementById('result');
+  const wrong = document.getElementById('wrong');
+  const tryAgain = document.getElementById('tryAgain');
+  const mainMsg = document.getElementById('mainMsg');
+  const subMsg = document.getElementById('subMsg');
+  const hearts = document.getElementById('hearts');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const toggleTheme = document.getElementById('toggleTheme');
+  const toggleMusic = document.getElementById('toggleMusic');
+  const bar = document.getElementById('bar');
+  const body = document.body;
+  const welcome = document.getElementById('welcome');
+  const shareBtn = document.getElementById('share');
+
+  const messages = [
+    {big: 'Em ăn gì mà cute vậy? 💕', sub: 'Mỗi lần em cười là anh muốn được ở gần.'},
+    {big: 'Mặt em hôm nay hợp với nắng quá nè ☀️', sub: 'Cho anh mượn nắng một chút nhé?'},
+    {big: 'Trái tim anh bị ai cướp rồi đó 😳', sub: 'Chắc là do em, vì em quá dễ thương.'},
+    {big: 'Em như kẹo vậy đó 🍬', sub: 'Ngọt ngào quá, anh hóng một nụ cười.'},
+    {big: 'Anh thấy mình may mắn ghê 🍀', sub: 'Vì quen được một người dễ thương như em.'},
+    {big: 'Em như bông hoa nhỏ 🌸', sub: 'Anh chỉ muốn nâng niu mãi thôi.'},
+    {big: 'Em có biết không? 💫', sub: 'Nụ cười em làm ngày anh sáng hơn.'},
+    {big: 'Trái đất này thật rộng 🌍', sub: 'Nhưng anh chỉ muốn ở gần em thôi.'},
+    {big: 'Em là bản nhạc hay 🎶', sub: 'Mà anh muốn nghe hoài không chán.'},
+    {big: 'Anh hay mơ thấy em ✨', sub: 'Thức dậy lại nhớ nhiều hơn.'},
+    {big: 'Mỗi tin nhắn của em 📩', sub: 'Đều làm tim anh rung lên.'},
+    {big: 'Anh thích ngắm sao ⭐', sub: 'Nhưng thích ngắm em hơn nhiều.'},
+    {big: 'Nếu em là mưa ☔', sub: 'Anh nguyện đứng dưới trời mãi.'},
+    {big: 'Em cười một cái thôi 😍', sub: 'Mọi muộn phiền của anh biến mất.'},
+    {big: 'Em như ly trà sữa 🧋', sub: 'Làm tim anh ngọt ngào khó tả.'},
+    {big: 'Ngắm em mỗi ngày 👀', sub: 'Là thói quen anh chẳng muốn bỏ.'},
+    {big: 'Trái tim anh giống wifi 📶', sub: 'Lúc nào cũng kết nối tới em.'},
+    {big: 'Nếu có phép màu 🎇', sub: 'Anh ước mình gặp em sớm hơn.'},
+    {big: 'Em là bài thơ đẹp 📖', sub: 'Mà anh chỉ muốn đọc mãi thôi.'},
+    {big: 'Ngày nào cũng nghĩ đến em 💭', sub: 'Thành thói quen mất rồi.'},
+    {big: 'Em như tia nắng mai 🌞', sub: 'Xua tan hết mây mù trong anh.'},
+    {big: 'Anh hay giả vờ bận 📱', sub: 'Để có cớ nhắn tin cho em hoài.'},
+    {big: 'Em có mệt không? 🥺', sub: 'Chứ sao cứ chạy mãi trong đầu anh.'},
+    {big: 'Em giống như ngôi sao băng 🌠', sub: 'Xuất hiện làm anh ước thật nhiều.'},
+    {big: 'Anh chẳng cần gì cả ❤️', sub: 'Chỉ cần có em là đủ rồi.'}
+  ]
+
+  // State
+  let currentIndex = 0;
+  let autoPlay = true;
+  let messageTimer = null;
+  let progressRaf = null;
+  let progressStart = 0;
+  let progressDuration = 3000; // ms
+  let bgm = null;
+  let musicEnabled = true;
+  let audioCtx = null;
+  let clickCounter = 0;
+
+  // Persist theme and music preference
+  (function restorePrefs(){
+    const t = localStorage.getItem('theme');
+    if(t) body.dataset.theme = t;
+    const m = localStorage.getItem('music');
+    if(m === 'off') musicEnabled = false;
+    toggleMusic.setAttribute('aria-pressed', String(!musicEnabled));
+    toggleTheme.setAttribute('aria-pressed', String(body.dataset.theme==='dark'));
+  })();
+
+  // WebAudio simple generator for clicks/ting (no external files)
+  function ensureAudioCtx(){
+    if(audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function playClick(){
+    if(!musicEnabled) return;
+    ensureAudioCtx();
+    const g = audioCtx.createGain();
+    const o = audioCtx.createOscillator();
+    o.type = 'square';
+    o.frequency.value = 1200;
+    g.gain.value = 0.0025;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.03);
+  }
+  function playTing(){
+    if(!musicEnabled) return;
+    ensureAudioCtx();
+    const g = audioCtx.createGain();
+    const o = audioCtx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.value = 0.02;
+    const now = audioCtx.currentTime;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.02, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    o.start(now); o.stop(now + 0.22);
+  }
+
+  // background music lazy init (uses an external royalty-free clip; only loaded after user interaction)
+  function ensureBgm(){
+    if(bgm || !musicEnabled) return;
+    bgm = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b40d4e6a3.mp3?filename=romantic-background-11274.mp3");
+    bgm.loop = true; bgm.volume = 0.28;
+    bgm.play().catch(()=>{}); // may require interaction
+    toggleMusic.textContent = "🔊";
+  }
+
+  // hearts
+  function spawnHearts(count=8){
+    for(let i=0;i<count;i++){
+      const h = document.createElement('div');
+      h.className='heart';
+      h.style.left = (10 + Math.random()*80) + '%';
+      h.style.top = (70 + Math.random()*25) + '%';
+      const size = 12 + Math.random()*28;
+      h.style.fontSize = size+'px';
+      const colors = ['❤️','💜','💖','💙','💚','🧡','💛','💗'];
+      h.textContent = colors[Math.floor(Math.random()*colors.length)];
+      h.style.animationDuration = (2800 + Math.random()*2400)+'ms';
+      hearts.appendChild(h);
+      setTimeout(()=>h.remove(), 7000);
+    }
+  }
+
+  // typing with throttled sounds
+  function typeText(el, text){
+    el.textContent = '';
+    let i = 0;
+    clearTimeout(el._typeTimeout);
+    function step(){
+      if(i < text.length){
+        el.textContent += text[i++];
+        // play click every 2 chars to avoid too many tones
+        if((++clickCounter % 2) === 0) playClick();
+        el._typeTimeout = setTimeout(step, 34 + Math.random()*20);
+      }
+    }
+    step();
+  }
+
+  // show specific message
+  function showMessage(index){
+    if(index < 0) index = messages.length - 1;
+    if(index >= messages.length) index = 0;
+    currentIndex = index;
+    const m = messages[currentIndex];
+    typeText(mainMsg, m.big);
+    typeText(subMsg, m.sub);
+    // progress
+    startProgress(progressDuration);
+    spawnHearts(6);
+    playTing();
+  }
+
+  // progress using requestAnimationFrame (smooth)
+  function startProgress(duration){
+    cancelAnimationFrame(progressRaf);
+    progressStart = performance.now();
+    const startWidth = 0;
+    function frame(now){
+      const elapsed = now - progressStart;
+      let pct = Math.min(1, elapsed / duration);
+      bar.style.width = (pct * 100) + '%';
+      bar.setAttribute('aria-valuenow', Math.round(pct*100));
+      if(pct < 1) progressRaf = requestAnimationFrame(frame);
+    }
+    progressRaf = requestAnimationFrame(frame);
+  }
+
+  function autoAdvance(){
+    if(messageTimer) clearInterval(messageTimer);
+    messageTimer = setInterval(()=>{ if(autoPlay) showMessage(currentIndex+1); }, 3200);
+  }
+
+  function openMessage(){
+    wrong.style.display = 'none';
+    wrong.setAttribute('aria-hidden','true');
+    result.classList.add('show');
+    result.setAttribute('aria-hidden','false');
+    currentIndex = 0;
+    showMessage(currentIndex);
+    autoPlay = true;
+    autoAdvance();
+    sessionStorage.setItem('unlocked','1');
+    ensureBgm();
+  }
+
+  // event handlers
+  submit.addEventListener('click', ()=>{
+    if(pw.value.trim() === CORRECT){
+      openMessage();
+    } else {
+      result.classList.remove('show');
+      result.setAttribute('aria-hidden','true');
+      wrong.style.display = 'flex';
+      wrong.setAttribute('aria-hidden','false');
+    }
+  });
+
+  pw.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') submit.click();
+  });
+
+  tryAgain && tryAgain.addEventListener('click', ()=>{
+    wrong.style.display = 'none';
+    wrong.setAttribute('aria-hidden','true');
+    pw.focus();
+  });
+
+  window.addEventListener('load', ()=>{
+    if(sessionStorage.getItem('unlocked')) openMessage();
+    else pw.focus();
+    setTimeout(()=>{ welcome.style.display='none'; }, 2600);
+    // keyboard navigation
+    document.addEventListener('keydown', (e)=>{
+      if(result.classList.contains('show')){
+        if(e.key === 'ArrowRight'){ autoPlay = false; showMessage(currentIndex+1); }
+        if(e.key === 'ArrowLeft'){ autoPlay = false; showMessage(currentIndex-1); }
+        if(e.key === ' ') { autoPlay = !autoPlay; e.preventDefault(); }
+      }
+    });
+  });
+
+  prevBtn.addEventListener('click', ()=>{ autoPlay=false; showMessage(currentIndex-1); });
+  nextBtn.addEventListener('click', ()=>{ autoPlay=false; showMessage(currentIndex+1); });
+
+  toggleTheme.addEventListener('click', ()=>{
+    body.dataset.theme = body.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', body.dataset.theme);
+    toggleTheme.setAttribute('aria-pressed', String(body.dataset.theme === 'dark'));
+  });
+
+  toggleMusic.addEventListener('click', ()=>{
+    musicEnabled = !musicEnabled;
+    localStorage.setItem('music', musicEnabled ? 'on' : 'off');
+    toggleMusic.setAttribute('aria-pressed', String(!musicEnabled));
+    if(musicEnabled){ ensureBgm(); audioCtx && audioCtx.resume && audioCtx.resume(); toggleMusic.textContent="🔊"; }
+    else { if(bgm) bgm.pause(); toggleMusic.textContent="🔇"; }
+  });
+
+  shareBtn.addEventListener('click', ()=>{
+    // ensure we share the currently shown message
+    const idx = currentIndex;
+    const msg = messages[idx] || messages[0];
+    const shareText = `${msg.big}\n${msg.sub}\nXem thêm lời nhắn dễ thương tại: ${window.location.href}`;
+    if(navigator.share){
+      navigator.share({ title: 'Lời nhắn dễ thương 💕', text: shareText, url: window.location.href }).catch(()=>{});
+    } else if(navigator.clipboard){
+      navigator.clipboard.writeText(shareText).then(()=>{ alert('Đã sao chép lời nhắn để chia sẻ!'); }).catch(()=>{});
+    } else {
+      prompt('Sao chép lời nhắn dưới đây:', shareText);
+    }
+  });
+
+  // small helper sounds when interacting
+  ['click','pointerdown'].forEach(evt=>{
+    document.addEventListener(evt, (e)=>{
+      // play a subtle feedback on first user interaction to unlock audio context
+      if(!audioCtx && musicEnabled){ ensureAudioCtx(); playClick(); }
+    }, {once:true});
+  });
+
+  // small accessibility helper: visually hidden label style (kept minimal)
+  (function addSR(){
+    const style = document.createElement('style');
+    style.textContent = '.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}';
+    document.head.appendChild(style);
+  })();
+  </script>
+</body>
+</html>
